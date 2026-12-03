@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wardrobe</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <div id="win"><canvas id="cv" width="477" height="428" aria-label="Wardrobe"></canvas></div>
+</main>
+<p id="note">Titles, descriptions and other texts are placeholders, as are some assets.</p>
+<div id="view" role="group" aria-label="View">
+  <button data-zoom="1">1x</button><button data-zoom="1.5">1.5x</button><button data-zoom="2">2x</button><button data-zoom="2.5">2.5x</button><button data-zoom="3">3x</button>
+</div>
+<div id="errors" role="alert"></div>
+<script>window.WARDROBE_DEMO = true;</script>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="ui.js"></script>
+<script src="oavatar.js"></script>
+<script src="page.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

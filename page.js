@@ -2,7 +2,8 @@
 window.onReady = HD => {
   const cv = document.getElementById('cv'), box = document.getElementById('win'), stage = document.getElementById('stage');
   const btns = [...document.querySelectorAll('[data-zoom]')];
-  const MARGIN = 36;
+  const modes = [...document.querySelectorAll('[data-mode]')];
+  const MARGIN = 44;
   let zoom = 2;
   const place = () => {
     const w = Math.round(NAV_W * zoom), h = Math.round(NAV_H * zoom);
@@ -19,6 +20,12 @@ window.onReady = HD => {
     place();
   };
   btns.forEach(b => b.addEventListener('click', () => setZoom(+b.dataset.zoom)));
+  modes.forEach(b => b.addEventListener('click', () => HD.setMode(b.dataset.mode)));
+  window.onMode = m => {
+    modes.forEach(b => { b.classList.toggle('on', b.dataset.mode === m); b.setAttribute('aria-pressed', b.dataset.mode === m); });
+    cv.setAttribute('aria-label', m === 'reg' ? 'Habbo Details, registration step 3' : 'Wardrobe');
+    setZoom(zoom);
+  };
   window.addEventListener('resize', place);
   const asked = +new URLSearchParams(location.search).get('zoom');
   let saved = 0;

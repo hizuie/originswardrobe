@@ -8,9 +8,11 @@
 </head>
 <body>
 <main id="stage">
-  <div id="win"><canvas id="cv" width="477" height="428" aria-label="Wardrobe"></canvas></div>
+  <div id="win"><canvas id="cv" width="477" height="417" aria-label="Wardrobe"></canvas></div>
 </main>
-<p id="note">Titles, descriptions and other texts are placeholders, as are some assets.</p>
+<div id="mode" role="group" aria-label="Version">
+  <button data-mode="game" class="on" aria-pressed="true">In-game</button><button data-mode="reg" aria-pressed="false">Registration</button>
+</div>
 <div id="view" role="group" aria-label="View">
   <button data-zoom="1">1x</button><button data-zoom="1.5">1.5x</button><button data-zoom="2">2x</button><button data-zoom="2.5">2.5x</button><button data-zoom="3">3x</button>
 </div>

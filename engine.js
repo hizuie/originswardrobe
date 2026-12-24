@@ -1,5 +1,5 @@
 'use strict';
-const NAV_W = 477, NAV_H = 428;
+let NAV_W = 477, NAV_H = 417;
 const COL = {
   black: '#000000', white: '#ffffff', panel: '#d4dde1', page: '#efefef', row: '#dadada', line: '#d0d6d9',
   frame: '#6794a7', frameHi: '#79aec4', teal: '#345e6f', dim: '#5f5f5f', mid: '#8c8c8c', tabOff: '#88adbd',

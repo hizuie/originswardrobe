@@ -5,15 +5,16 @@ const TABS_Y = STRIP_Y + 28, BAR_Y = TABS_Y + 59;
 const PANEL_Y = BAR_Y + 17, PANEL_B = 380;
 const LP0 = 17, LP1 = 273, RP0 = 278, RP1 = 459;
 const INSET_B = PANEL_B - 69;
-const PV0 = RP0, PV1 = RP1;
+let PV0 = RP0, PV1 = RP1;
 const PILL_X = RP0 + 10, PILL_Y = PANEL_Y + 124, PILL_W = 162;
 const BOX_B = PANEL_B;
-const BELOW_Y = INSET_B + 10;
+let BELOW_Y = INSET_B + 10;
+let CBY0 = INSET_B + 4, CBY1 = PANEL_B;
 const TITLE_STYLE = { fill: '#1e1f1f', ink: '#5d6d7e' };
-const WOOD = {
-  body: '#b07443', hi: '#cf9a62', lo: '#8a5530', grain: '#a2683a', plinth: '#9a6236', plinthLo: '#7a4826',
-  page: '#f6ead0', line: '#dcc7a0', ink: '#663300', title: '#ffe3a6', ring: '#663300', ringHover: '#a8743f',
-  floor: '#6e634c', floorLine: '#695d46', floorTop: '#5a5242', floorTopLine: '#544c3b', mission: '#fff2d6',
+const THEME = {
+  body: '#6794a7', hi: '#79aec4', lo: '#345e6f', page: '#d4dde1', title: '#efefef', ring: '#345e6f', ringHover: '#6794a7',
+  tab: '#95b3c1', tabHover: '#b4cad4', tabInk: '#0b1f2b', areas: '#95b3c1',
+  floor: '#53656e', floorLine: '#4e5f68', floorTop: '#44545c', floorTopLine: '#3f4e56',
 };
 const STORE = 'habbo-wardrobe-mock-v5';
 const DEMO = !!window.WARDROBE_DEMO;
@@ -39,6 +40,7 @@ const EXPR_SHOP = EXPRESSIONS.filter(e => e.price), ACT_SHOP = ACTIONS.filter(a 
 const VIEW0 = { tab: 'clothes', area: 'head', cat: { head: 'hr', face: 'hd', body: 'ch', legs: 'lg', feet: 'sh' }, section: 'plates',
   outfitsOpen: false, outfitPage: 0 };
 const S = Object.assign(clone(VIEW0), {
+  mode: 'game',
   saved: null, draft: null, owned: null, stamps: STAMPS, tokens: FISH_TOKENS, colPage: {},
   dd: null, ddDraw: null, dialog: null, editMission: false, shown: true,
 });
@@ -96,31 +98,19 @@ function unpaid() {
 }
 const OUTFIT_PAGE2 = { id: 'outfits2', name: 'Outfits page 02', price: 300, cur: 'stamps', desc: 'Six more spots for your outfits.' };
 const pageLocked = p => p === 1 && !(S.owned.outfitpages || []).includes(OUTFIT_PAGE2.id);
-const BX0 = 5, BX1 = W - 6, BY0 = STRIP_Y + 22, BY1 = PANEL_B + 41;
 function drawWardrobe() {
-  for (const fx of [18, W - 51]) { rrect(fx, BY1 - 2, fx + 32, H - 1, 2, WOOD.plinthLo, COL.black, 'blbr'); rect(fx + 2, BY1 + 1, fx + 30, BY1 + 1, WOOD.plinth); }
-  rrect(BX0, BY0 - 1, BX1, BY1, 6, WOOD.body, COL.black, 'blbr');
-  rect(BX0 + 1, BY0, BX0 + 2, BY1 - 5, WOOD.hi);
-  rect(BX1 - 2, BY0, BX1 - 1, BY1 - 5, WOOD.lo);
-  for (const [gx, a, b] of [[10, 60, 170], [13, 140, 300], [9, 250, 395], [W - 11, 70, 210], [W - 14, 180, 330], [W - 10, 300, 400]])
-    for (let y = a; y < b; y += 1) if ((y * 7 + gx) % 23) rect(gx, y, gx, y, WOOD.grain);
-  rect(BX0 + 1, BY1 - 13, BX1 - 1, BY1 - 13, COL.black);
-  rect(BX0 + 1, BY1 - 12, BX1 - 1, BY1 - 1, WOOD.plinth);
-  rect(BX0 + 1, BY1 - 12, BX1 - 1, BY1 - 12, WOOD.hi);
-  rect(BX0 + 6, BY1 - 1, BX1 - 6, BY1 - 1, WOOD.plinthLo);
-  E.ctx.drawImage(E.img.w_strip, BX0, STRIP_Y);
+  E.ctx.drawImage(E.img.b_chrome, 0, 0);
   const t = 'Wardrobe', tw0 = tw(t, true), tx = (W - tw0) >> 1;
-  rect(tx - 6, STRIP_Y + 4, tx + tw0 + 5, STRIP_Y + 20, '#7a4522');
-  text(tx, STRIP_Y + 8, t, WOOD.title, { bold: true });
-  E.ctx.drawImage(E.img.w_close, BX1 - 26, STRIP_Y + 6);
-  hit(BX1 - 28, STRIP_Y + 4, 15, 15, { id: 'close', onClick: cancel });
-  hit(20, 0, W - 60, STRIP_Y + 22, { id: 'titlebar', cursor: 'move', onDown: (x, y, e) => startWindowDrag(e) });
-  E.ctx.drawImage(S.tab === 'clothes' ? E.img.w_tabs_l : E.img.w_tabs_r, 10, TABS_Y);
+  rect(tx - 6, 5, tx + tw0 + 5, 20, THEME.body);
+  text(tx, 6, t, THEME.title, { bold: true });
+  hit(W - 27, 4, 17, 17, { id: 'close', onClick: cancel });
+  hit(20, 0, W - 60, 22, { id: 'titlebar', cursor: 'move', onDown: (x, y, e) => startWindowDrag(e) });
+  E.ctx.drawImage(S.tab === 'clothes' ? E.img.b_tabs_l : E.img.b_tabs_r, 10, TABS_Y);
   const half = (W - 28) >> 1;
   [['clothes', 'Clothes', 'tab_clothes', 17], ['stand', 'Info Stand', 'tab_stand', 17 + half + 1]].forEach(([k, label, icon, x0]) => {
-    const on = S.tab === k, sp = on ? icon : icon + '_woff', ix = x0 + 12;
+    const on = S.tab === k, sp = on ? icon : icon + '_off', ix = x0 + 12;
     spr(sp, ix, TABS_Y + 31 - (sh(sp) >> 1));
-    text(ix + sw(sp) + 12, TABS_Y + 28, label, on ? COL.black : '#3d2410', { bold: true });
+    text(ix + sw(sp) + 12, TABS_Y + 28, label, on ? COL.black : THEME.tabInk, { bold: true });
     hit(x0 + 1, TABS_Y + 3, half - 9, 55, { id: 'tab:' + k, onClick: () => openTab(k) });
   });
 }
@@ -149,11 +139,11 @@ function oneCurrency(cur) {
   }
 }
 function drawPanels() {
-  E.ctx.drawImage(E.img.w_bar, 10, BAR_Y);
+  E.ctx.drawImage(E.img.b_bar, 10, BAR_Y);
   subOptions();
-  rrect(LP0, PANEL_Y, LP1, PANEL_B, 5, WOOD.page, COL.black, 'blbr');
+  rrect(LP0, PANEL_Y, LP1, PANEL_B, 5, THEME.page, COL.black, 'blbr');
   blit(floorCanvas(RP1 - RP0 + 1, INSET_B - PANEL_Y + 1), RP0, PANEL_Y);
-  rrect(RP0, INSET_B + 4, RP1, PANEL_B, 5, WOOD.page, COL.black);
+  rrect(RP0, INSET_B + 4, RP1, PANEL_B, 5, THEME.page, COL.black);
 }
 function floorCanvas(w, h) {
   const ck = 'floor:' + w + 'x' + h;
@@ -162,7 +152,7 @@ function floorCanvas(w, h) {
   c.width = w; c.height = h;
   const x = c.getContext('2d');
   const hexc = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16));
-  const [base, line, top, topLine] = [WOOD.floor, WOOD.floorLine, WOOD.floorTop, WOOD.floorTopLine].map(hexc);
+  const [base, line, top, topLine] = [THEME.floor, THEME.floorLine, THEME.floorTop, THEME.floorTopLine].map(hexc);
   const d = x.createImageData(w, h), p = d.data;
   for (let yy = 0; yy < h; yy++)
     for (let xx = 0; xx < w; xx++) {
@@ -201,7 +191,7 @@ function darken(x0, y0, x1, y1, r) {
 const darkenTile = (x, y, w, h) => darken(x + 2, y + 2, x + w - 3, y + h - 3, 1);
 function chosenRing(x, y, w, h, on, hov, r, light) {
   r = r === undefined ? 5 : r;
-  const ring = light ? WOOD.title : WOOD.ring, hover = light ? '#d9b47a' : WOOD.ringHover;
+  const ring = light ? '#ffe3a6' : THEME.ring, hover = light ? '#d9b47a' : THEME.ringHover;
   if (on) { rrect(x - 2, y - 2, x + w + 1, y + h + 1, r + 1, null, ring); rrect(x - 1, y - 1, x + w, y + h, r, null, ring); }
   else if (hov) rrect(x - 1, y - 1, x + w, y + h, r, null, hover);
 }
@@ -327,11 +317,11 @@ function iconTabs() {
   const n = SECTIONS.length, w = Math.floor((IB1 - IB0 - 5) / n), x0 = IB0 + ((IB1 - IB0 + 1 - n * w) >> 1), xs = [];
   SECTIONS.forEach(([k, label, icon], i) => {
     const x = x0 + i * w, y = ITAB_Y, id = 'top:' + k, on = S.section === k, cx = x + (w >> 1);
-    rrect(x, y, x + w - 1, IBY0, 4, on ? BOX_GREY : isHover(id) ? '#efdcb3' : '#e3cb9b', COL.black, 'tltr');
+    rrect(x, y, x + w - 1, IBY0, 4, on ? BOX_GREY : isHover(id) ? THEME.tabHover : THEME.tab, COL.black, 'tltr');
     const pic = k === 'badge' ? 'tab_badge' : icon;
     if (pic && E.sprites[pic]) spr(pic, cx - (sw(pic) >> 1), y + 4 + ((ICON_H - sh(pic)) >> 1));
     else noneCross(cx, y + 4 + (ICON_H >> 1), 9);
-    text(cx, y + ITAB_H - 12, label, on ? COL.black : '#3d2410', { center: true, bold: on });
+    text(cx, y + ITAB_H - 12, label, on ? COL.black : THEME.tabInk, { center: true, bold: on });
     hit(x, y, w, ITAB_H, { id, onClick: () => { S.section = k; closeMission(); } });
     xs.push([x, w, on]);
   });
@@ -372,7 +362,8 @@ function colourList(type) {
   const list = order ? order.map(id => AVO.colors[id]).filter(Boolean) : AVO.editorColors(type);
   return (OCOLORS[k] = list.map(c => ({ id: c.id, hex: c.hex, club: !!c.club })));
 }
-const wornColours = (type, v) => v ? v.colors : [colourList(type)[0].id];
+const pickColours = type => S.mode === 'reg' ? colourList(type).filter(c => !c.club) : colourList(type);
+const wornColours = (type, v) => v ? v.colors : [pickColours(type)[0].id];
 const FW = 43, FH = 41;
 const BOX_LOOK = { off: ['#e6e6e6', '#fafafa'], on: ['#979797', '#c5c5c5'], locked: ['#353535', '#464646'] };
 function frame(x, y, look) {
@@ -384,16 +375,17 @@ function frame(x, y, look) {
   rect(x + 5, y + 4, x + FW - 6, y + FH - 5, fill);
 }
 function emptyPicture(x, y, type) { spr('o_no_' + type, x + 2, y + 2); }
-const AB0 = LP0 + 3, AX = AB0 + 5, AB1 = AX + FW - 1 + 5;
-const GBX0 = AB1 + 4, GBX1 = LP1 - 4, TABS_TOP = PANEL_Y + 14, GBY0 = TABS_TOP + 16;
-const PITCH_X = FW + 4, PITCH_Y = FH + 4, PER_ROW_I = 4, ROWS_I = 5;
-const TX0 = GBX0 + ((GBX1 - GBX0 + 1 - (PER_ROW_I - 1) * PITCH_X - FW) >> 1), TY0 = GBY0 + 5;
-const GBY1 = TY0 + (ROWS_I - 1) * PITCH_Y + FH - 1 + 5;
+const PITCH_X = FW + 4, PITCH_Y = FH + 4;
+let AB0 = LP0 + 3, AX = AB0 + 5, AB1 = AX + FW - 1 + 5;
+let GBX0 = AB1 + 4, GBX1 = LP1 - 4, TABS_TOP = PANEL_Y + 14, GBY0 = TABS_TOP + 16;
+let PER_ROW_I = 4, ROWS_I = 5;
+let TX0 = GBX0 + ((GBX1 - GBX0 + 1 - (PER_ROW_I - 1) * PITCH_X - FW) >> 1), TY0 = GBY0 + 5;
+let GBY1 = TY0 + (ROWS_I - 1) * PITCH_Y + FH - 1 + 5, ABY1 = GBY1;
 const IB0 = AB0, IB1 = GBX1, ITAB_Y = PANEL_Y + 6, ITAB_H = 46, IBY0 = ITAB_Y + ITAB_H, IBY1 = GBY1;
 const SB_X = IB1 - 15, CX0 = IB0 + 5, CX1 = SB_X - 5, LIST_Y = IBY0 + 4;
 const ICON_H = 28;
 const BOX_GREY = '#efefef', LINE_GREY = '#d0d0d0';
-const AREA_BOX = '#d2ae7c';
+const AREA_BOX = THEME.areas;
 const MARK_AT = { o_hc: [32, 29], o_stamp: [33, 31], o_fish: [28, 27] };
 function slotIcon(ic, x, y) {
   if (!ic) return;
@@ -405,7 +397,7 @@ const unbought = (c, v) => !!(v && shopOf(c.id, v.id) && !owns('clothes', itemKe
 const wornIcon = (c, v) => v ? AVO.icon(c.id, v.id, v.colors, { flip: true, locked: unbought(c, v) }) : null;
 function areaBoxes() {
   const look = D().look;
-  rrect(AB0, GBY0, AB1, GBY1, 4, AREA_BOX, COL.black);
+  rrect(AB0, GBY0, AB1, ABY1, 4, AREA_BOX, COL.black);
   AREAS.forEach(([a], i) => {
     const x = AX, y = TY0 + i * PITCH_Y, id = 'area:' + a, on = S.area === a && !S.outfitsOpen;
     const shown = CATS.filter(c => c.area === a && look[c.id]).sort((p, q) => (q.id === 'ha') - (p.id === 'ha'))[0];
@@ -416,7 +408,7 @@ function areaBoxes() {
     hit(x, y, FW, FH, { id, onClick: () => { S.area = a; S.outfitsOpen = false; closeMission(); } });
   });
 }
-const BAR_LOOK = { lit: '#f7e6c2', in: '#e3cb9b', shade: '#d6b77f' };
+const BAR_LOOK = { lit: '#e6ecee', in: '#b4cad4', shade: '#95b3c1' };
 function subOptions() {
   if (S.tab !== 'clothes') return;
   const id = 'outfits', on = S.outfitsOpen, hv = isHover(id), cx = 17 + 12 + (sw('tab_clothes') >> 1);
@@ -436,8 +428,8 @@ function catTabs() {
   const xs = [];
   for (const c of cats) {
     const on = c.id === cur, id = 'cat:' + c.id, w = tw(c.name, on) + 14;
-    rrect(x, y, x + w, y + 16, 4, on ? '#efefef' : isHover(id) ? '#efdcb3' : '#e3cb9b', COL.black, 'tltr');
-    text(x + 7, y + 6, c.name, on ? COL.black : '#3d2410', { bold: on });
+    rrect(x, y, x + w, y + 16, 4, on ? '#efefef' : isHover(id) ? THEME.tabHover : THEME.tab, COL.black, 'tltr');
+    text(x + 7, y + 6, c.name, on ? COL.black : THEME.tabInk, { bold: on });
     hit(x, y, w + 1, 17, { id, onClick: () => { S.cat[S.area] = c.id; } });
     xs.push([x, w, on]);
     x += w + 1;
@@ -445,6 +437,7 @@ function catTabs() {
   return xs;
 }
 function catItems(c) {
+  if (S.mode === 'reg') return regSets(c.id).map(set => ({ set, key: c.id + ':' + set.id }));
   const all = AVO.sets(c.id).map(set => ({ set, key: c.id + ':' + set.id, hc: !!set.club }));
   for (const it of all) { const sh = shopOf(c.id, it.set.id); if (sh && !owns('clothes', it.key)) it.shop = sh; }
   return all.filter(it => !it.shop).concat(all.filter(it => it.shop));
@@ -500,7 +493,9 @@ function drawClothes() {
   }
   if (pg.next) arrow(per - 1, 'o_page_next', 'items:next', () => { S.colPage[pkey]++; });
 }
-const CB = 25, CG = 4, PER_ROW = 6, SLOTS = 12;
+const CB = 25;
+const CG = 4;
+let PER_ROW = 6, SLOTS = 12;
 function colourPages(n) {
   if (n <= SLOTS) return [{ s: 0, e: n, prev: false, next: false }];
   const pages = [{ s: 0, e: SLOTS - 1, prev: false, next: true }];
@@ -535,14 +530,16 @@ function colourPicker(y, key, list, selected, onPick) {
   }
   if (pg.next) arrowBox(SLOTS - 1, 'o_col_next', 'col:next', () => { S.colPage[key]++; });
 }
+function centredBelow(t) {
+  text((PV0 + PV1 + 1) >> 1, CBY0 + ((CBY1 - CBY0 + 1 - 7) >> 1), t, COL.mid, { center: true });
+}
 function clothesBelow(y) {
   const d = D(), c = catOf(S.cat[S.area]);
-  const cx = (PV0 + PV1) >> 1;
   const cur = d.look[c.id];
-  if (!cur) { text(cx, y + 20, 'Nothing on', COL.mid, { center: true }); return; }
+  if (!cur) { centredBelow('Nothing on'); return; }
   const set = AVO.set(c.id, cur.id);
-  if (!set || !set.colorable) { text(cx, y + 20, 'This one has its own colours', COL.mid, { center: true }); return; }
-  const list = colourList(c.id);
+  if (!set || !set.colorable) { centredBelow('This one has its own colours'); return; }
+  const list = pickColours(c.id);
   colourPicker(BELOW_Y, 'col:' + c.id, list, list.findIndex(q => q.id === cur.colors[0]), i => { cur.colors = [list[i].id]; });
 }
 const RADIO = ['...###...', '.##...##.', '.#.....#.', '#.......#', '#.......#', '#.......#', '.#.....#.', '.##...##.', '...###...'];
@@ -707,7 +704,7 @@ function totals(due) {
   return t;
 }
 function standBelow(y) {
-  const sec = S.section, d = D(), cx = (PV0 + PV1) >> 1;
+  const sec = S.section, d = D();
   let it = null, kind = null;
   if (sec === 'plates') { it = PLATES.find(p => p.id === d.plate); kind = 'plates'; }
   else if (sec === 'furni') { it = FURNI.find(f => f.id === d.furni); kind = 'furni'; }
@@ -720,7 +717,7 @@ function standBelow(y) {
   }
   if (!it) {
     const none = { plates: 'No plate', furni: 'No furni', badge: 'Your badge is hidden', titles: 'No title', actions: '' }[sec];
-    if (none) text(cx, y + 2, none, COL.mid, { center: true });
+    if (none) centredBelow(none);
     return;
   }
   text(PV0 + 4, y, fit(it.name, PV1 - PV0 - 8, true), COL.black, { bold: true });
@@ -731,14 +728,35 @@ function standBelow(y) {
   y += lines.length * 11 + 3;
   if (locked) { spr('lock_bell', PV0 + 4, y + 1); text(PV0 + 14, y + 1, 'Not earned yet', COL.mid); }
 }
+function origButton(id, x, y, label, opt) {
+  const w = opt.w, K = COL.black, G = '#bdbdbd', sh = opt.page ? G : '#345e6f', down = !opt.dim && isPress(id), r = x + w - 1;
+  for (let j = 0; j < 17; j++) {
+    const a = j === 0 || j === 16 ? 2 : j === 1 || j === 15 ? 1 : 0, yy = y + j;
+    if (j === 0 || j === 16) rect(x + a, yy, r - a, yy, K);
+    else {
+      rect(x + a, yy, r - a, yy, K);
+      rect(x + a + 1, yy, r - a - 1, yy, j === 15 && !down ? G : down ? COL.pressed : COL.page);
+      if (!down) rect(r - a - 1, yy, r - a - 1, yy, G);
+    }
+  }
+  if (!down) { rect(x + 1, y + 14, x + 1, y + 14, G); rect(r - 2, y + 14, r - 2, y + 14, G);
+    rect(r - 1, y + 14, r - 1, y + 14, COL.mid); rect(r - 2, y + 15, r - 2, y + 15, COL.mid); }
+  rect(r + 1, y + 3, r + 1, y + 14, sh);
+  rect(x, y + 15, x, y + 15, sh); rect(r, y + 15, r + 1, y + 15, sh);
+  rect(x + 1, y + 16, x + 1, y + 16, sh); rect(r - 1, y + 16, r, y + 16, sh);
+  rect(x + 2, y + 17, r - 1, y + 17, sh);
+  const tx = x + (opt.tx === undefined ? (w - tw(label, true) + 1) >> 1 : opt.tx), d = down ? 1 : 0;
+  text(tx + d, y + 5 + d, label, opt.dim ? COL.mid : K, { bold: true });
+  if (!opt.dim && opt.onClick) hit(x, y, w, 18, { id, onClick: opt.onClick });
+}
 function okButton(id, x, y, label, onClick) {
   const w = Math.max(tw(label, true) + 24, 42);
-  button(id, x, y, label, { w, onClick });
+  origButton(id, x, y, label, { w, onClick });
   return w;
 }
 function drawPanel() {
   const by = BOX_B + 8;
-  button('cancel', 24, by, 'Cancel', { onClick: cancel });
+  origButton('cancel', 24, by, 'Cancel', { w: tw('Cancel', true) + 16, onClick: cancel });
   const due = unpaid(), tot = totals(due);
   const label = due.length ? 'Buy' : 'OK', w = Math.max(tw(label, true) + 24, 42);
   okButton('ok', RP1 - 2 - w, by, label, !due.length ? commit : DEMO ? () => { if (buy(due, tot)) commit(); }
@@ -774,23 +792,22 @@ function resetView() {
 function dialogWindow(w, h, title) {
   const x0 = Math.floor((W - w) / 2), y0 = Math.max(4, Math.floor((H - h) / 2) - 6), x1 = x0 + w - 1, y1 = y0 + h - 1;
   hit(0, 0, W, H, { id: 'modal' });
-  rrect(x0 + 2, y0 + 10, x1 - 2, y1, 5, WOOD.body, COL.black);
-  rect(x0 + 3, y0 + 22, x0 + 4, y1 - 5, WOOD.hi);
-  rect(x1 - 4, y0 + 22, x1 - 3, y1 - 5, WOOD.lo);
-  woodStrip(x0, y0, x1, title, 'dlg:close', () => { S.dialog = null; });
-  rrect(x0 + 8, y0 + 27, x1 - 8, y1 - 7, 4, WOOD.page, COL.black);
+  rrect(x0 + 2, y0 + 10, x1 - 2, y1, 5, THEME.body, COL.black);
+  rect(x0 + 3, y0 + 22, x0 + 4, y1 - 5, THEME.hi);
+  rect(x1 - 4, y0 + 22, x1 - 3, y1 - 5, THEME.lo);
+  titleStrip(x0, y0, x1, title, 'dlg:close', () => { S.dialog = null; });
+  rrect(x0 + 8, y0 + 27, x1 - 8, y1 - 7, 4, THEME.page, COL.black);
   return { x0: x0 + 8, y0: y0 + 27, x1: x1 - 8, y1: y1 - 7 };
 }
-function woodStrip(x0, y0, x1, title, closeId, onClose) {
-  rrect(x0, y0, x1, y0 + 21, 6, '#7a4522', COL.black, 'tltr');
-  rect(x0 + 4, y0 + 2, x1 - 4, y0 + 2, '#a8693a');
+function titleStrip(x0, y0, x1, title, closeId, onClose) {
+  rrect(x0, y0, x1, y0 + 21, 6, THEME.body, COL.black, 'tltr');
+  rect(x0 + 4, y0 + 2, x1 - 4, y0 + 2, THEME.hi);
   const tw0 = tw(title, true), tx0 = Math.floor((x0 + x1 - tw0) / 2);
   for (let yy = y0 + 5; yy <= y0 + 19; yy += 2)
     for (let xx = x0 + 5; xx <= x1 - 5; xx += 2)
-      if ((xx < tx0 - 6 || xx > tx0 + tw0 + 5) && xx < x1 - 24) rect(xx, yy, xx, yy, '#552c12');
-  rect(x0 + 1, y0 + 21, x1 - 1, y0 + 21, COL.black);
-  text(tx0, y0 + 8, title, WOOD.title, { bold: true });
-  E.ctx.drawImage(E.img.w_close, x1 - 18, y0 + 6);
+      if ((xx < tx0 - 6 || xx > tx0 + tw0 + 5) && xx < x1 - 24) rect(xx, yy, xx, yy, THEME.title);
+  text(tx0, y0 + 8, title, THEME.title, { bold: true });
+  E.ctx.drawImage(E.img.b_chrome, W - 25, 6, 13, 13, x1 - 18, y0 + 6, 13, 13);
   hit(x1 - 20, y0 + 4, 15, 15, { id: closeId, onClick: onClose });
 }
 const OUTFIT_SLOTS = 6, OT_PER = 3, OT_W = 47, OT_H = 58, OT_AH = 17;
@@ -816,15 +833,15 @@ function arrowBoxAt(id, x, y, w, h, glyph, onClick, light) {
   E.ctx.globalAlpha = 1;
   if (onClick) { chosenRing(x, y, w, h, false, isHover(id), 3, light); hit(x, y, w, h, { id, onClick }); }
 }
-const INSIDE = { fill: '#7e4b27', dark: '#1f1209', grain: '#734424', rail: ['#000000', '#c4c4c4', '#8a8a8a', '#000000'] };
+const INSIDE = { ink: '#ffe3a6', fill: '#7e4b27', dark: '#1f1209', grain: '#734424', rail: ['#000000', '#c4c4c4', '#8a8a8a', '#000000'] };
 function outfitTabs() {
   let x = GBX0 + 3;
   const y = TABS_TOP, xs = [];
   [['01', 0], ['02', 1]].forEach(([label, p]) => {
     const on = S.outfitPage === p, id = 'opage:' + p, locked = pageLocked(p);
     const w = tw(label, on) + 14, fill = locked ? INSIDE.dark : INSIDE.fill;
-    rrect(x, y, x + w, y + 16, 4, on ? fill : isHover(id) ? '#efdcb3' : '#e3cb9b', COL.black, 'tltr');
-    text(x + 7, y + 6, label, on ? WOOD.title : '#3d2410', { bold: on });
+    rrect(x, y, x + w, y + 16, 4, on ? fill : isHover(id) ? THEME.tabHover : THEME.tab, COL.black, 'tltr');
+    text(x + 7, y + 6, label, on ? INSIDE.ink : THEME.tabInk, { bold: on });
     hit(x, y, w + 1, 17, { id, onClick: () => { S.outfitPage = p; if (pageLocked(p)) oneCurrency('stamps'); } });
     xs.push([x, w, on, fill]);
     x += w + 1;
@@ -836,7 +853,7 @@ function drawOutfitsPage() {
   const tabs = outfitTabs(), page = S.outfitPage, locked = pageLocked(page);
   rrect(x0, y0, x1, y1, 4, INSIDE.fill, COL.black);
   for (const gx of [x0 + 9, x0 + 67, x0 + 128, x1 - 24]) rect(gx, y0 + 4, gx, y1 - 4, INSIDE.grain);
-  text((x0 + x1 - tw('Outfits', true)) >> 1, y0 + 6, 'Outfits', WOOD.title, { bold: true });
+  text((x0 + x1 - tw('Outfits', true)) >> 1, y0 + 6, 'Outfits', INSIDE.ink, { bold: true });
   const hangH = sh('hanger'), rowH = 2 + hangH + OT_H + 3 + OT_AH, rows = Math.ceil(OUTFIT_SLOTS / OT_PER), gy = 10;
   const gx = 18, gw = OT_PER * OT_W + (OT_PER - 1) * gx, top = y0 + 18;
   const ox = x0 + ((x1 - x0 + 1 - gw) >> 1), oy = top + ((y1 - 4 - top + 1 - (rows * rowH + (rows - 1) * gy)) >> 1);
@@ -868,11 +885,13 @@ function outfitsBelow(y) {
     text(PV0 + 4, y + 4, OUTFIT_PAGE2.desc, COL.dim);
     return;
   }
-  const x = PV0 + 8;
+  const a = 'Saves your look there', b = 'Puts that outfit on';
+  const x = PV0 + ((PV1 - PV0 + 1 - 15 - Math.max(tw(a), tw(b))) >> 1);
+  y = CBY0 + ((CBY1 - CBY0 + 1 - 24) >> 1) - 2;
   spr('arrow_up', x, y + 3);
-  text(x + 15, y + 2, 'Saves your look there', COL.black);
+  text(x + 15, y + 2, a, COL.black);
   spr('arrow_down', x, y + 20);
-  text(x + 15, y + 19, 'Puts that outfit on', COL.black);
+  text(x + 15, y + 19, b, COL.black);
 }
 function drawDialog() {
   const d = S.dialog;
@@ -890,8 +909,8 @@ function drawDialog() {
     });
     curs.forEach((c, i) => text(b.x0 + 44, b.y0 + 32 + (d.due.length + i) * 12,
       'You have ' + wallet(c) + (c === 'fish' ? ' Fishing Tokens.' : ' Stamps.'), wallet(c) >= d.tot[c] ? COL.black : COL.red));
-    button('dlg:cancel', b.x1 - 128, b.y1 - 24, 'Cancel', { w: 60, onClick: () => { S.dialog = null; } });
-    button('dlg:ok', b.x1 - 62, b.y1 - 24, 'Buy', { w: 52, dim: !enough, onClick: () => {
+    origButton('dlg:cancel', b.x1 - 128, b.y1 - 24, 'Cancel', { w: 60, page: true, onClick: () => { S.dialog = null; } });
+    origButton('dlg:ok', b.x1 - 62, b.y1 - 24, 'Buy', { w: 52, page: true, dim: !enough, onClick: () => {
       buy(d.due, d.tot);
       S.dialog = null;
       commit();
@@ -914,6 +933,99 @@ window.addEventListener('mousemove', e => {
   box.style.top = Math.max(0, e.clientY - dragWin.y) + 'px';
 });
 window.addEventListener('mouseup', () => { dragWin = null; });
+const RW = 304, RH = 405;
+const RG = { x0: 11, x1: 291, nameY: 33, nameB: 98, box0: 71, box1: 287, colY0: 305, colY1: 365, pv0: 217, pv1: 283 };
+const REG_LOOK = { hr: [165, 0], hd: [180, 0], ch: [210, 3], lg: [270, 5], sh: [290, 2] };
+E.inputs.name = { value: '', max: 15 };
+function regSets(type) {
+  const k = 'reg:' + type;
+  return E.cache[k] || (E.cache[k] = AVO.sets(type).filter(s => !s.club && !s.unlockable && !s.newer && !SHOP_SIGS[type + setSig(s)]));
+}
+function lookOf(pick) {
+  const l = {};
+  for (const c of CATS) l[c.id] = pick(c) || null;
+  return l;
+}
+function randomLook(g) {
+  const any = a => a[Math.floor(Math.random() * a.length)];
+  g = g || any(['M', 'F']);
+  return lookOf(c => {
+    if (!['hr', 'hd', 'ch', 'lg', 'sh'].includes(c.id)) return null;
+    const mine = new Set(AVO.sets(c.id, true).filter(s => s.gender === g || s.gender === 'U').map(setSig));
+    return { id: any(regSets(c.id).filter(s => mine.has(setSig(s)))).id, colors: [any(colourList(c.id).filter(q => !q.club)).id] };
+  });
+}
+const regStart = () => lookOf(c => {
+  const p = REG_LOOK[c.id];
+  return p && { id: p[0], colors: [colourList(c.id).filter(q => !q.club)[p[1]].id] };
+});
+function bigField(id, x, y, w, value) {
+  const ctx = E.ctx;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(2, 2);
+  capBox(0, 0, w / 2 - 1, 17, COL.page);
+  ctx.beginPath(); ctx.rect(4, 1, w / 2 - 8, 15); ctx.clip();
+  const n = tw(value), room = w / 2 - 11, off = Math.min(0, room - n);
+  if (value) text(6 + off, 5, value, COL.black);
+  ctx.restore();
+  if (E.focus === id && E.caretOn) rect(x + 12 + (n + off) * 2, y + 8, x + 12 + (n + off) * 2, y + 25, COL.black);
+  hit(x, y, w, 34, { id: 'input:' + id, cursor: 'text', onClick: () => { E.focus = id; } });
+}
+const KEEP = ['draft', 'area', 'cat', 'colPage', 'tab', 'outfitsOpen'];
+const PARKED = {};
+function setMode(m) {
+  if (S.mode === m) return;
+  closeMission(true);
+  E.focus = null; S.dialog = null; S.dd = null;
+  PARKED[S.mode] = {};
+  for (const k of KEEP) PARKED[S.mode][k] = S[k];
+  if (!PARKED[m]) {
+    PARKED[m] = Object.assign(clone(VIEW0), { colPage: {}, draft: { look: regStart() } });
+  }
+  for (const k of KEEP) S[k] = PARKED[m][k];
+  S.mode = m;
+  const reg = m === 'reg';
+  [NAV_W, NAV_H] = reg ? [RW, RH] : [W, H];
+  AB0 = reg ? 14 : LP0 + 3; AX = AB0 + 5; AB1 = AX + FW - 1 + 5;
+  GBX0 = reg ? RG.box0 : AB1 + 4; GBX1 = reg ? RG.box1 : LP1 - 4;
+  TABS_TOP = reg ? 101 : PANEL_Y + 14; GBY0 = TABS_TOP + 16;
+  PER_ROW_I = reg ? 3 : 4; ROWS_I = reg ? 4 : 5;
+  TX0 = reg ? GBX0 + 5 : GBX0 + ((GBX1 - GBX0 + 1 - (PER_ROW_I - 1) * PITCH_X - FW) >> 1); TY0 = GBY0 + 5;
+  GBY1 = TY0 + (ROWS_I - 1) * PITCH_Y + FH - 1 + 5; ABY1 = reg ? RG.colY1 : GBY1;
+  PV0 = reg ? RG.box0 : RP0; PV1 = reg ? RG.box1 : RP1;
+  PER_ROW = reg ? 7 : 6; SLOTS = PER_ROW * 2;
+  CBY0 = reg ? RG.colY0 : INSET_B + 4; CBY1 = reg ? RG.colY1 : PANEL_B; BELOW_Y = CBY0 + ((CBY1 - CBY0 + 1 - 2 * CB - CG) >> 1);
+  E.cv.width = NAV_W; E.cv.height = NAV_H;
+  E.ctx.imageSmoothingEnabled = false;
+  if (window.onMode) window.onMode(m);
+}
+function drawRegistration() {
+  E.ctx.drawImage(E.img.r_chrome, 0, 0);
+  hit(20, 0, RW - 60, 22, { id: 'titlebar', cursor: 'move', onDown: (x, y, e) => startWindowDrag(e) });
+  rrect(19, RG.nameY, 283, RG.nameB, 5, '#cccccc', COL.black);
+  const l1 = 'Now make your Habbo! First, a name: up to', l2 = '15 letters and numbers, no spaces.';
+  const lx = 19 + ((265 - tw(l1)) >> 1);
+  text(lx, RG.nameY + 7, l1, COL.black);
+  text(lx, RG.nameY + 17, l2, COL.black);
+  const nm = E.inputs.name;
+  nm.value = nm.value.replace(/[^A-Za-z0-9]/g, '');
+  bigField('name', 54, RG.nameY + 27, 194, nm.value);
+  areaBoxes();
+  drawClothes();
+  rrect(RG.box0, RG.colY0, RG.box1, RG.colY1, 4, THEME.page, COL.black);
+  clothesBelow(BELOW_Y);
+  const { pv0, pv1 } = RG, cx = (pv0 + pv1 + 1) >> 1, by = GBY1 - 22;
+  for (let y = TY0 + 7; y + 18 < by; y += 43) rect(pv0, y, pv1, y + 18, '#bdbdbd');
+  blit(AVO.render(lookFigure(D().look), { dir: 4 }), cx - 32, TY0 + 18);
+  origButton('random', cx - 27, by + 2, 'Random', { w: 54, tx: 6, page: true, onClick: () => {
+    S.draft.look = randomLook();
+    S.colPage = {};
+  } });
+  origButton('back', 11, 376, 'Back', { w: 48, tx: 11, onClick: () => {} });
+  text((RW >> 1) - 3, 381, '3/6', THEME.title, { center: true, bold: true });
+  origButton('next', 245, 376, 'Next', { w: 47, tx: 11, onClick: () => {} });
+}
 function setOpen(v) {
   S.shown = v;
   if (v) S.draft = clone(S.saved);
@@ -922,6 +1034,7 @@ function setOpen(v) {
 }
 function render() {
   S.ddDraw = null;
+  if (S.mode === 'reg') { drawRegistration(); return; }
   drawWardrobe();
   drawPanels();
   drawStand();
@@ -940,8 +1053,8 @@ E.onKey = e => {
   return false;
 };
 window.HD = {
-  S, E, SCROLL, setOpen,
-  reset() { localStorage.removeItem(STORE); seed(); S.draft = clone(S.saved); },
+  S, E, SCROLL, setOpen, setMode,
+  reset() { setMode('game'); delete PARKED.reg; E.inputs.name.value = ''; localStorage.removeItem(STORE); seed(); S.draft = clone(S.saved); },
   click(x, y) {
     const r = regionAt(x, y, q => q.onClick || q.onDrag);
     if (r && r.onDown) r.onDown(x, y, {});
@@ -967,6 +1080,7 @@ async function runSteps(steps) {
     else if (op === 'h') HD.hover(n[0], n[1]);
     else if (op === 'p') await wait(n[0]);
     else if (op === 'R') HD.reset();
+    else if (op === 'M') setMode(arg);
     else if (op === 'O') setOpen(true);
     else if (op === 'L') for (const kv of arg.split(',')) {
       const [k, v] = kv.split('=');
@@ -980,7 +1094,7 @@ async function runSteps(steps) {
   document.body.dataset.done = '1';
 }
 async function boot() {
-  await Promise.all([loadAssets(['w_strip', 'w_close', 'w_tabs_l', 'w_tabs_r', 'w_bar']), AVO.load(),
+  await Promise.all([loadAssets(['b_chrome', 'b_tabs_l', 'b_tabs_r', 'b_bar', 'r_chrome']), AVO.load(),
     fetch('assets/ocolors.json').then(r => r.json()).then(c => Object.assign(OCOLORS, c)),
     fetch('assets/cuts.json').then(r => r.json()).then(c => Object.assign(CUT, c))]);
   buildShop(await fetch('assets/oowned.json').then(r => r.json()));

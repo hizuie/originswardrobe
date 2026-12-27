@@ -1,24 +1,86 @@
-* { box-sizing: border-box; }
-html, body { margin: 0; }
+* {
+  box-sizing: border-box;
+}
+html,
 body {
+  margin: 0;
+  height: 100%;
+}
+body {
+  display: flex;
+  flex-direction: column;
   background: #000;
   color: #d9e3e8;
-  font: 13px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font:
+    13px/1.4 system-ui,
+    "Segoe UI",
+    sans-serif;
 }
-#stage { position: relative; width: 100%; min-height: 100vh; }
-#win { position: absolute; }
-#cv { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
-#view { position: fixed; top: 10px; right: 10px; display: flex; gap: 4px; }
-#view button, #mode button { background: #111; color: #9aa7ad; border: 1px solid #333; border-radius: 3px; padding: 3px 9px;
-  font: inherit; cursor: pointer; }
-#view button:hover, #mode button:hover { color: #fff; border-color: #555; }
-#view button.on, #mode button.on { color: #fff; border-color: #6794a7; background: #1a2a32; }
-#mode button:focus-visible, #view button:focus-visible, #toolbtn:focus-visible { outline: 2px solid #ffcf30; outline-offset: 1px; }
-#mode { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; z-index: 1; }
-@media (max-width: 760px) { #mode { left: 10px; transform: none; } }
-#toolbtn { display: none; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  background: none; border: 0; padding: 6px; cursor: pointer; }
-#toolbtn img { display: block; height: 102px; width: auto; image-rendering: pixelated; }
-body.closed #toolbtn { display: block; }
-#errors:not(:empty) { position: fixed; left: 12px; top: 12px; background: #a52400; color: #fff; padding: 8px 12px;
-  border-radius: 4px; }
+header {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 10px;
+  gap: 10px;
+}
+header div {
+  display: flex;
+  gap: 4px;
+}
+#reset {
+  justify-self: start;
+}
+#zoom {
+  justify-self: end;
+}
+button {
+  background: #111;
+  color: #9aa7ad;
+  border: 1px solid #333;
+  border-radius: 3px;
+  padding: 4px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover {
+  color: #fff;
+  border-color: #555;
+}
+button[aria-pressed="true"] {
+  color: #fff;
+  border-color: #6794a7;
+  background: #1a2a32;
+}
+button:focus-visible {
+  outline: 2px solid #ffcf30;
+  outline-offset: 1px;
+}
+main {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+#cv {
+  display: block;
+  image-rendering: pixelated;
+  touch-action: none;
+}
+#open {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+#errors:not(:empty) {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  background: #a52400;
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 4px;
+}
+#middle {
+  gap: 20px;
+}

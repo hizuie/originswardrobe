@@ -1,28 +1,35 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wardrobe</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<main id="stage">
-  <div id="win"><canvas id="cv" width="477" height="417" aria-label="Wardrobe"></canvas></div>
-</main>
-<div id="mode" role="group" aria-label="Version">
-  <button data-mode="game" class="on" aria-pressed="true">In-game</button><button data-mode="reg" aria-pressed="false">Registration</button>
-</div>
-<div id="view" role="group" aria-label="View">
-  <button data-zoom="1">1x</button><button data-zoom="1.5">1.5x</button><button data-zoom="2">2x</button><button data-zoom="2.5">2.5x</button><button data-zoom="3">3x</button>
-</div>
-<div id="errors" role="alert"></div>
-<script>window.WARDROBE_DEMO = true;</script>
-<script src="data.js"></script>
-<script src="engine.js"></script>
-<script src="ui.js"></script>
-<script src="oavatar.js"></script>
-<script src="page.js"></script>
-<script src="app.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Habbo Details</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <button id="reset" title="Start the demo again, with nothing bought or saved">Restart demo</button>
+      <div id="middle">
+        <div id="page" role="group" aria-label="Window">
+          <button data-page="hotel">My Habbo</button><button data-page="reg">Registration</button>
+        </div>
+        <div id="theme" role="group" aria-label="Colours">
+          <button data-theme="default">Default</button><button data-theme="dark">Dark Mode</button>
+        </div>
+        <div id="mode" role="group" aria-label="Version">
+          <button data-mode="game">In-game</button><button data-mode="new">Improved</button>
+        </div>
+      </div>
+      <div id="zoom" role="group" aria-label="Size">
+        <button data-zoom="1">1x</button><button data-zoom="2">2x</button><button data-zoom="3">3x</button>
+      </div>
+    </header>
+    <main><canvas id="cv" aria-label="Habbo Details, the clothing editor"></canvas></main>
+    <button id="open" hidden>Open Habbo Details</button>
+    <div id="errors" role="alert"></div>
+    <script src="avatar.js"></script>
+    <script src="engine.js"></script>
+    <script src="app.js"></script>
+  </body>
 </html>

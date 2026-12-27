@@ -25,9 +25,9 @@ AVO.loadImage = src =>
 AVO.load = async function (base) {
   if (base !== undefined) AVO.base = base;
   const [idx, fd, im] = await Promise.all([
-    fetch(AVO.base + 'assets/oavatar.json').then(r => r.json()),
-    fetch(AVO.base + 'assets/ofigure.json').then(r => r.json()),
-    AVO.loadImage(AVO.base + 'assets/oavatar.png'),
+    fetch(AVO.base + 'assets/oavatar.json?v=b975ee08').then(r => r.json()),
+    fetch(AVO.base + 'assets/ofigure.json?v=b975ee08').then(r => r.json()),
+    AVO.loadImage(AVO.base + 'assets/oavatar.png?v=b975ee08'),
   ]);
   AVO.idx = idx;
   AVO.fd = fd;

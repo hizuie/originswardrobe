@@ -2654,10 +2654,10 @@ async function boot() {
     main = document.querySelector('main'),
     q = new URLSearchParams(location.search);
   const [lock, colours, cuts, stand] = await Promise.all([
-    json('assets/oowned.json'),
-    json('assets/ocolors.json'),
-    json('assets/cuts.json'),
-    json('assets/stand.json'),
+    json('assets/oowned.json?v=b975ee08'),
+    json('assets/ocolors.json?v=b975ee08'),
+    json('assets/cuts.json?v=b975ee08'),
+    json('assets/stand.json?v=b975ee08'),
     loadEngine(),
     AVO.load(),
   ]);

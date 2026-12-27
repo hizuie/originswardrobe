@@ -33,11 +33,11 @@ const json = src =>
   });
 async function loadEngine() {
   [G.pos, G.font, G.sheet, G.glyphs.regular, G.glyphs.bold] = await Promise.all([
-    json('assets/ui/ui.json'),
-    json('assets/font.json'),
-    image('assets/ui/ui.png'),
-    image('assets/font_regular.png'),
-    image('assets/font_bold.png'),
+    json('assets/ui/ui.json?v=b975ee08'),
+    json('assets/font.json?v=b975ee08'),
+    image('assets/ui/ui.png?v=b975ee08'),
+    image('assets/font_regular.png?v=b975ee08'),
+    image('assets/font_bold.png?v=b975ee08'),
   ]);
 }
 
